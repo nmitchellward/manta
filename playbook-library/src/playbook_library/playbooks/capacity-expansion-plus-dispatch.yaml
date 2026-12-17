@@ -32,7 +32,7 @@ inputs:
     type: integer
     default: 730
     minimum: 1
-    maximum: 1000
+    maximum: 8760
     description: Group each period into this many stretches of similar conditions, and solve capacity expansion by them. Each period needs at least this many snapshots.
 
 steps:
