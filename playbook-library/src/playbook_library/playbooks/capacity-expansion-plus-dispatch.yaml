@@ -34,6 +34,13 @@ inputs:
     minimum: 1
     maximum: 8760
     description: Group each period into this many stretches of similar conditions, and solve capacity expansion by them. Each period needs at least this many snapshots.
+  spatial_detail:
+    type: choice
+    options: [country, five zones, every bus]
+    default: country
+    description: >-
+      How finely to solve the grid. Country merges the buses of each country, five zones
+      merges them by the model's busmap_5 property, and every bus merges none.
 
 steps:
   - id: cluster
@@ -55,7 +62,7 @@ steps:
           solver: hipo
       aggregation:
         snapshot: seg_${{ inputs.time_segments }}
-        bus: country
+        bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}
         entity: technology_group
 
   - id: expansion_myopic
@@ -69,7 +76,7 @@ steps:
           run_crossover: "on"
       aggregation:
         snapshot: seg_${{ inputs.time_segments }}
-        bus: country
+        bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}
         entity: technology_group
 
   - id: expansion_perfect
@@ -82,7 +89,7 @@ steps:
           solver: hipo
       aggregation:
         snapshot: seg_${{ inputs.time_segments }}
-        bus: country
+        bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}
         entity: technology_group
 
   - id: dispatch
@@ -96,7 +103,7 @@ steps:
           solver: simplex
       aggregation:
         snapshot: null
-        bus: country
+        bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}
         entity: technology_group
       preparation:
         load_shedding: {}
