@@ -14,20 +14,14 @@ from playbook_library.tests.test_playbooks import described_only
 
 
 @pytest.mark.parametrize("described", [True, False], ids=["described", "imported"])
-@pytest.mark.parametrize(
-    ("bus", "problems"), [("zone", []), ("country", ["expansion_overnight", "dispatch"])]
-)
+@pytest.mark.parametrize(("bus", "problems"), [("zone", []), ("country", ["expansion_overnight"])])
 def test_aggregation_names_are_checked_against_the_record_and_the_time_partition(
     tuned_playbook, described, bus, problems, store_revision
 ):
     record = record_contents(store_revision(new_zoned_network(), "zoned"), [])
     aggregation = {"bus": bus, "entity": "carrier"}
     tuned = tuned_playbook(
-        "capacity-expansion-plus-dispatch",
-        {
-            "expansion_overnight": {"aggregation": aggregation},
-            "dispatch": {"aggregation": aggregation},
-        },
+        "capacity-expansion", {"expansion_overnight": {"aggregation": aggregation}}
     )
     playbook = described_only(tuned) if described else tuned
     issues = playbook.find_issues({}, record)

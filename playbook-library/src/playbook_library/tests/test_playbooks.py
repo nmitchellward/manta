@@ -72,9 +72,15 @@ HIPO = {"solver_options": {"solver": "hipo"}}
 IPX = {"solver_options": {"solver": "ipx", "run_crossover": "on"}}
 SIMPLEX = {"solver_options": {"solver": "simplex"}}
 EXPANSION_SOLVERS = {"overnight": HIPO, "myopic": IPX, "perfect": HIPO}
+STRICT = {"ipm_optimality_tolerance": 1e-8, "optimality_tolerance": 1e-7}
+STRICT_HIPO = {"solver_options": {"solver": "hipo", **STRICT}}
+DISPATCHED_EXPANSION_SOLVERS = {**EXPANSION_SOLVERS, "overnight": STRICT_HIPO}
 DISPATCH = {
     "aggregation": {"snapshot": None, **COUNTRIES_AND_GROUPS},
-    "optimize_config": {**HIGHS, **SIMPLEX},
+    "optimize_config": {
+        **HIGHS,
+        "solver_options": {**SIMPLEX["solver_options"], **STRICT},
+    },
     "preparation": {"load_shedding": {}},
 }
 
@@ -186,7 +192,7 @@ def test_capacity_expansion_plus_dispatch_dispatches_one_period_after_every_expa
         "cluster": SEGMENTS,
         f"expansion_{mode}": {
             "aggregation": SEG_730_COUNTRIES_AND_GROUPS,
-            "optimize_config": {**HIGHS, **EXPANSION_SOLVERS[mode]},
+            "optimize_config": {**HIGHS, **DISPATCHED_EXPANSION_SOLVERS[mode]},
         },
         "dispatch": DISPATCH,
     }
@@ -195,6 +201,26 @@ def test_capacity_expansion_plus_dispatch_dispatches_one_period_after_every_expa
         f"expansion_{mode}": overnight_select(mode, period),
         "dispatch": {"period": period},
     }
+
+
+def test_capacity_expansion_plus_dispatch_stops_at_a_looser_gap_at_every_bus(
+    as_the_backend_sees_it,
+):
+    playbook = as_the_backend_sees_it("capacity-expansion-plus-dispatch")
+    inputs = {"spatial_detail": "every bus"}
+    assert playbook.find_issues(inputs) == []
+    settings = planned_settings(playbook, inputs)
+    assert settings["expansion_overnight"]["optimize_config"]["solver_options"] == {
+        "solver": "hipo",
+        "ipm_optimality_tolerance": 5e-4,
+        "optimality_tolerance": 1e-5,
+    }
+    assert settings["dispatch"]["optimize_config"]["solver_options"] == {
+        "solver": "hipo",
+        "ipm_optimality_tolerance": 6e-4,
+        "optimality_tolerance": 1e-5,
+    }
+    assert settings["dispatch"]["aggregation"]["bus"] is None
 
 
 def test_capacity_expansion_selects_the_period_it_is_given_as_a_whole_number(

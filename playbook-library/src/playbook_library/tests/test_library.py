@@ -1154,6 +1154,8 @@ def test_a_rolling_horizon_in_hours_refuses_snapshots_it_cannot_count(
         ("optimize_config.solver_options.random_seed", 2**31),
         ("optimize_config.solver_options.primal_feasibility_tolerance", 1e-2),
         ("optimize_config.solver_options.dual_feasibility_tolerance", 1e-2),
+        ("optimize_config.solver_options.ipm_optimality_tolerance", 0.0),
+        ("optimize_config.solver_options.optimality_tolerance", 1.0),
         ("optimize_config.solver_options.threads", -1),
         ("optimize_config.transmission_losses.segments", 0),
         ("optimize_config.transmission_losses.segments", 11),

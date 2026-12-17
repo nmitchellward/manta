@@ -60,6 +60,8 @@ steps:
         solver_name: ${{ inputs.solver_name }}
         solver_options:
           solver: hipo
+          ipm_optimality_tolerance: ${{ case(inputs.spatial_detail == 'every bus', 0.0005, 0.00000001) }}
+          optimality_tolerance: ${{ case(inputs.spatial_detail == 'every bus', 0.00001, 0.0000001) }}
       aggregation:
         snapshot: seg_${{ inputs.time_segments }}
         bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}
@@ -100,7 +102,9 @@ steps:
       optimize_config:
         solver_name: ${{ inputs.solver_name }}
         solver_options:
-          solver: simplex
+          solver: ${{ case(inputs.spatial_detail == 'every bus', 'hipo', 'simplex') }}
+          ipm_optimality_tolerance: ${{ case(inputs.spatial_detail == 'every bus', 0.0006, 0.00000001) }}
+          optimality_tolerance: ${{ case(inputs.spatial_detail == 'every bus', 0.00001, 0.0000001) }}
       aggregation:
         snapshot: null
         bus: ${{ case(inputs.spatial_detail == 'every bus', null, inputs.spatial_detail == 'five zones', 'busmap_5', 'country') }}

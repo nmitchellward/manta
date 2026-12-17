@@ -135,6 +135,22 @@
                 "title": "Dual Feasibility Tolerance",
                 "type": "number"
               },
+              "ipm_optimality_tolerance": {
+                "default": 1e-08,
+                "description": "Relative gap between the cost of the solution and the proven lowest cost at which the\ninterior point methods (`ipx` and `hipo`) stop. Larger values give a faster solve but a\nless exact solution.",
+                "maximum": 0.01,
+                "minimum": 1e-12,
+                "title": "Ipm Optimality Tolerance",
+                "type": "number"
+              },
+              "optimality_tolerance": {
+                "default": 1e-07,
+                "description": "Relative error between the cost of a solution and the cost its prices imply that HiGHS\nchecks before it accepts an interior point solution. HiGHS accepts up to 100 times this\nvalue, so raise it together with `ipm_optimality_tolerance`.",
+                "maximum": 0.001,
+                "minimum": 1e-10,
+                "title": "Optimality Tolerance",
+                "type": "number"
+              },
               "random_seed": {
                 "default": 123,
                 "description": "Seed for the random choices HiGHS makes, such as breaking ties between equally good\nsteps. Any whole number from 0 to 2147483647.",
@@ -397,6 +413,22 @@
                 "title": "Dual Feasibility Tolerance",
                 "type": "number"
               },
+              "ipm_optimality_tolerance": {
+                "default": 1e-08,
+                "description": "Relative gap between the cost of the solution and the proven lowest cost at which the\ninterior point methods (`ipx` and `hipo`) stop. Larger values give a faster solve but a\nless exact solution.",
+                "maximum": 0.01,
+                "minimum": 1e-12,
+                "title": "Ipm Optimality Tolerance",
+                "type": "number"
+              },
+              "optimality_tolerance": {
+                "default": 1e-07,
+                "description": "Relative error between the cost of a solution and the cost its prices imply that HiGHS\nchecks before it accepts an interior point solution. HiGHS accepts up to 100 times this\nvalue, so raise it together with `ipm_optimality_tolerance`.",
+                "maximum": 0.001,
+                "minimum": 1e-10,
+                "title": "Optimality Tolerance",
+                "type": "number"
+              },
               "random_seed": {
                 "default": 123,
                 "description": "Seed for the random choices HiGHS makes, such as breaking ties between equally good\nsteps. Any whole number from 0 to 2147483647.",
@@ -656,6 +688,22 @@
                 "maximum": 0.001,
                 "minimum": 1e-10,
                 "title": "Dual Feasibility Tolerance",
+                "type": "number"
+              },
+              "ipm_optimality_tolerance": {
+                "default": 1e-08,
+                "description": "Relative gap between the cost of the solution and the proven lowest cost at which the\ninterior point methods (`ipx` and `hipo`) stop. Larger values give a faster solve but a\nless exact solution.",
+                "maximum": 0.01,
+                "minimum": 1e-12,
+                "title": "Ipm Optimality Tolerance",
+                "type": "number"
+              },
+              "optimality_tolerance": {
+                "default": 1e-07,
+                "description": "Relative error between the cost of a solution and the cost its prices imply that HiGHS\nchecks before it accepts an interior point solution. HiGHS accepts up to 100 times this\nvalue, so raise it together with `ipm_optimality_tolerance`.",
+                "maximum": 0.001,
+                "minimum": 1e-10,
+                "title": "Optimality Tolerance",
                 "type": "number"
               },
               "random_seed": {
@@ -957,6 +1005,22 @@
                 "maximum": 0.001,
                 "minimum": 1e-10,
                 "title": "Dual Feasibility Tolerance",
+                "type": "number"
+              },
+              "ipm_optimality_tolerance": {
+                "default": 1e-08,
+                "description": "Relative gap between the cost of the solution and the proven lowest cost at which the\ninterior point methods (`ipx` and `hipo`) stop. Larger values give a faster solve but a\nless exact solution.",
+                "maximum": 0.01,
+                "minimum": 1e-12,
+                "title": "Ipm Optimality Tolerance",
+                "type": "number"
+              },
+              "optimality_tolerance": {
+                "default": 1e-07,
+                "description": "Relative error between the cost of a solution and the cost its prices imply that HiGHS\nchecks before it accepts an interior point solution. HiGHS accepts up to 100 times this\nvalue, so raise it together with `ipm_optimality_tolerance`.",
+                "maximum": 0.001,
+                "minimum": 1e-10,
+                "title": "Optimality Tolerance",
                 "type": "number"
               },
               "random_seed": {

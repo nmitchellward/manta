@@ -32,6 +32,16 @@ class HighsOptions(ConfigSchema):
     """Largest error HiGHS accepts in the optimality conditions on the dual values (shadow
     prices). Smaller values give more exact prices but a slower solve."""
 
+    ipm_optimality_tolerance: float = Field(1.0e-08, ge=1.0e-12, le=1.0e-02)
+    """Relative gap between the cost of the solution and the proven lowest cost at which the
+    interior point methods (`ipx` and `hipo`) stop. Larger values give a faster solve but a
+    less exact solution."""
+
+    optimality_tolerance: float = Field(1.0e-07, ge=1.0e-10, le=1.0e-03)
+    """Relative error between the cost of a solution and the cost its prices imply that HiGHS
+    checks before it accepts an interior point solution. HiGHS accepts up to 100 times this
+    value, so raise it together with `ipm_optimality_tolerance`."""
+
     random_seed: int = Field(123, ge=0, le=2147483647)
     """Seed for the random choices HiGHS makes, such as breaking ties between equally good
     steps. Any whole number from 0 to 2147483647."""
