@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# The image a block's flow run actually executes in, built in two stages.
+# The image a block's flow run actually executes in, built in two stages, with a
+# side stage that builds its solver.
 #
 # Stage 1, `bare`: one block environment, as an image — playbook-library plus
 # the dependencies the blocks of that environment need, and nothing else. No
@@ -19,6 +20,10 @@
 # worker; those containers are siblings of the compose stack (they won't
 # appear in `docker compose ps`), joined to its network so they can reach
 # seaweedfs, and removed when they finish.
+#
+# Side stage, `solver`: HiGHS built from source with docker/patient-solver/patience.patch,
+# so that HiPO does not give up on a large model that still improves (see
+# docker/README.md). `block-prefect-runtime` uses it in place of the conda-forge build.
 #
 # Why it cannot simply be `bare`: a Prefect worker never marks a flow run
 # COMPLETED itself — it only reports CRASHED on a non-zero exit. The terminal
@@ -72,7 +77,40 @@ ENV MANTA_ENV=${ENV_NAME}
 # extension is cached here. Without it, every throwaway block container downloads it.
 RUN python -c "import duckdb; duckdb.execute('INSTALL httpfs')"
 
+FROM bare AS solver
+
+COPY --from=ghcr.io/astral-sh/uv:0.11.18 /uv /usr/local/bin/uv
+
+# The release that playbook-library's pixi.lock has, at its commit. The build fails if
+# the two versions differ.
+ARG HIGHS_VERSION=1.16.0
+ARG HIGHS_COMMIT=f3f113d230429a8c0014b12ab0dd1a3847e58c55
+
+COPY docker/patient-solver/patience.patch /tmp/patience.patch
+
+# The rpath makes the solver load the C++ library of the block environment, which is
+# newer than that of the base image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential patchelf zlib1g-dev \
+    && python -c "import importlib.metadata as m; assert m.version('highspy') == '${HIGHS_VERSION}', 'update HIGHS_VERSION and HIGHS_COMMIT'" \
+    && git clone --depth 1 --branch "v${HIGHS_VERSION}" https://github.com/ERGO-Code/HiGHS.git /src \
+    && cd /src \
+    && test "$(git rev-parse HEAD)" = "${HIGHS_COMMIT}" \
+    && git apply --unidiff-zero /tmp/patience.patch \
+    && uv build --wheel --python "$(command -v python)" -o /wheel . \
+    && python -m zipfile -e /wheel/*.whl /solver \
+    && patchelf --set-rpath '$ORIGIN/../../..' /solver/highspy/_core*.so
+
 FROM bare AS block-prefect-runtime
+
+COPY --from=solver /solver/highspy /tmp/highspy
+RUN cp -r /tmp/highspy/. "$(python -c 'import importlib.util as u; print(u.find_spec("highspy").submodule_search_locations[0])')/" \
+    && rm -r /tmp/highspy \
+    && python -c "import highspy, pypsa"
+
+# How many very small steps in a row HiPO takes before it hands over to the much slower
+# IPX. HiGHS releases use 5.
+ENV HIPO_MAX_BAD_ITER=300
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.18 /uv /usr/local/bin/uv
 

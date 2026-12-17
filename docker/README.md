@@ -43,6 +43,18 @@ A session container reaches only the object store, the backend, and the frontend
 The app calls the session on its own origin, over the page's own protocol, so a plain-HTTP deploy (a VM by IP) works as is, and a domain gets HTTPS from Caddy.
 No CORS settings are needed.
 
+### The patient solver
+
+The image that a block runs in has its own build of HiGHS, from the release that `playbook-library/pixi.lock` has plus [`patient-solver/patience.patch`](patient-solver/patience.patch).
+HiGHS's fast solver, HiPO, gives up after 5 very small steps in a row and hands over to IPX, which uses one CPU core.
+On a large model HiPO can take such steps and still improve, and IPX then takes many hours.
+The patch makes the number adjustable by the environment variable `HIPO_MAX_BAD_ITER`, which `block-image.Dockerfile` sets to 300.
+
+The example model at every bus and every hour of a year needs it: with it, the expansion step took 36 minutes, and without it the step reached its 12 hour limit unsolved.
+The cost is time on a model where HiPO is truly stuck, as it then keeps trying for longer.
+
+When `pixi.lock` moves to another HiGHS release, change `HIGHS_VERSION` and `HIGHS_COMMIT` in `block-image.Dockerfile`; the build fails until you do.
+
 ### Deployed instances
 
 A deployed instance doesn't build anything.

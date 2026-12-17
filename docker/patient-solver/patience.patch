@@ -1,0 +1,23 @@
+SPDX-FileCopyrightText: 2026 HiGHS
+SPDX-FileCopyrightText: Manta contributors
+
+SPDX-License-Identifier: MIT
+
+Make the number of very small steps in a row after which HiPO gives up adjustable, by the
+environment variable HIPO_MAX_BAD_ITER. Without it, HiPO gives up after 5, as released.
+Against HiGHS v1.16.0.
+
+diff --git a/highs/ipm/hipo/ipm/Iterate.cpp b/highs/ipm/hipo/ipm/Iterate.cpp
+index c6efcd7..276311f 100644
+--- a/highs/ipm/hipo/ipm/Iterate.cpp
++++ b/highs/ipm/hipo/ipm/Iterate.cpp
+@@ -0,0 +1 @@
++#include <cstdlib>
+@@ -651 +652,6 @@ bool Iterate::stagnation(std::stringstream& log_stream) {
+-  bool stagnation = (bad_iter_ >= kMaxBadIter);
++  static const Int max_bad_iter = [] {
++    const char* v = std::getenv("HIPO_MAX_BAD_ITER");
++    const int n = v ? std::atoi(v) : 0;
++    return n > 0 ? static_cast<Int>(n) : kMaxBadIter;
++  }();
++  bool stagnation = (bad_iter_ >= max_bad_iter);
